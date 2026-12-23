@@ -70,27 +70,23 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
 
-        mouse_position = pygame.mouse.get_pos()
-        mouse_x, mouse_y = mouse_position
+        # Check whether the car is on the track
+        car_position = (round(car.position.x), round(car.position.y))
 
-        # Check collision against road mask.
-        on_track = (0 <= mouse_x < SCREEN_WIDTH and 0 <= mouse_y < SCREEN_HEIGHT and track_mask.get_at(mouse_position) == 1)
+        car_on_track = (0 <= car_position[0] < SCREEN_WIDTH and 0 <= car_position[1] < SCREEN_HEIGHT and track_mask.get_at(car_position) == 1)
 
+        # Read keyboard input
         keys = pygame.key.get_pressed()
-        car.update(keys, dt)
 
+        # Update car physics using the current surface
+        car.update(keys, dt, car_on_track)
+
+        # Draw track and car
         renderer.draw(track, car)
 
-        # Temp track detector using the mouse
-        detection_colour = ((40, 255, 80) if on_track else (255, 60, 60))
-
-        pygame.draw.circle(screen, detection_colour, mouse_position, 8)
-
         pygame.display.flip()
-        clock.tick(FPS)
 
     pygame.quit()
-
 
 if __name__ == "__main__":
     main()
