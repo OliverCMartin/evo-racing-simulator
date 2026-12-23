@@ -1,7 +1,7 @@
 from track.geometry import (catmull_rom_closed, calculate_boundaries, calculate_track_length)
 
 from track.circuits.test_circuit import (TRACK_POINTS, TRACK_WIDTH)
-
+from track.checkpoints import generate_checkpoints
 
 class Track:
 
@@ -24,3 +24,6 @@ class Track:
 
         self.start_line_left = self.left_boundary[0]
         self.start_line_right = self.right_boundary[0]
+
+        # Generate checkpoints
+        self.checkpoints = generate_checkpoints(self.centreline, self.left_boundary, self.right_boundary, spacing=25)

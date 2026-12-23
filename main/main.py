@@ -4,6 +4,10 @@ import pygame
 from track.track import Track
 from renderer.renderer import Renderer
 from vehicle.car import Car
+from vehicle.sensors import VehicleSensors
+from track.checkpoints import generate_checkpoints
+from track.checkpoints import CheckpointTracker
+
 
 SCREEN_WIDTH = 1200
 SCREEN_HEIGHT = 800
@@ -57,6 +61,8 @@ def main():
     track_mask = create_track_mask(track)
 
     car = Car(1059, 453)
+    sensors = VehicleSensors()
+    checkpoint_tracker = CheckpointTracker(track.checkpoints)
 
     running = True
     previous_status = None
@@ -75,14 +81,16 @@ def main():
 
         car_on_track = (0 <= car_position[0] < SCREEN_WIDTH and 0 <= car_position[1] < SCREEN_HEIGHT and track_mask.get_at(car_position) == 1)
 
-        # Read keyboard input
         keys = pygame.key.get_pressed()
 
-        # Update car physics using the current surface
-        car.update(keys, dt, car_on_track)
+        previous_position = car.position.copy()
 
-        # Draw track and car
-        renderer.draw(track, car)
+        car.update(keys, dt, car_on_track)
+        checkpoint_tracker.update(previous_position,car.position)
+        sensors.update(car, track_mask)
+
+        renderer.draw(track, car, checkpoint_tracker)
+        sensors.draw(screen, car)
 
         pygame.display.flip()
 
