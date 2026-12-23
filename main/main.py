@@ -3,6 +3,7 @@ import pygame
 
 from track.track import Track
 from renderer.renderer import Renderer
+from vehicle.car import Car
 
 SCREEN_WIDTH = 1200
 SCREEN_HEIGHT = 800
@@ -55,10 +56,14 @@ def main():
 
     track_mask = create_track_mask(track)
 
+    car = Car(1059, 453)
+
     running = True
     previous_status = None
 
     while running:
+
+        dt = clock.tick(FPS) / 1000.0
 
         for event in pygame.event.get():
 
@@ -71,7 +76,10 @@ def main():
         # Check collision against road mask.
         on_track = (0 <= mouse_x < SCREEN_WIDTH and 0 <= mouse_y < SCREEN_HEIGHT and track_mask.get_at(mouse_position) == 1)
 
-        renderer.draw(track)
+        keys = pygame.key.get_pressed()
+        car.update(keys, dt)
+
+        renderer.draw(track, car)
 
         # Temp track detector using the mouse
         detection_colour = ((40, 255, 80) if on_track else (255, 60, 60))

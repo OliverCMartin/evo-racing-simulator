@@ -12,7 +12,7 @@ class Renderer:
         self.CENTRELINE = (115, 118, 120)
         self.START_LINE = (255, 255, 255)
 
-    def draw(self, track):
+    def draw(self, track, car=None):
 
         self.screen.fill(self.GRASS)
 
@@ -28,6 +28,9 @@ class Renderer:
         # start/finish line.
         self.draw_start_line(track)
 
+        if car is not None:
+            self.draw_car(car)
+
     def draw_start_line(self, track):
 
         start = (round(track.start_line_left[0]), round(track.start_line_left[1]))
@@ -35,6 +38,23 @@ class Renderer:
         end = (round(track.start_line_right[0]), round(track.start_line_right[1]))
 
         pygame.draw.line(self.screen, self.START_LINE, start, end, 5)
+
+
+    def draw_start_line(self, track):
+
+        start = (round(track.start_line_left[0]),round(track.start_line_left[1]))
+
+        end = (round(track.start_line_right[0]), round(track.start_line_right[1]))
+
+        pygame.draw.line(self.screen, self.START_LINE, start, end, 5)
+
+    def draw_car(self, car):
+
+        rotated_image = pygame.transform.rotate(car.image, -car.angle)
+
+        image_rect = rotated_image.get_rect(center=(round(car.position.x), round(car.position.y)))
+
+        self.screen.blit(rotated_image, image_rect)
 
     def pixel_points(self, points):
         return [(round(x), round(y))
